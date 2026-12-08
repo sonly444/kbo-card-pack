@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KBO 카드팩 2026</title>
+<meta name="theme-color" content="#0b1530">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="ball">⚾</span><span>KBO 카드팩 <b>2026</b></span></div>
+  <div class="top-right">
+    <button id="dailyBtn" class="daily" hidden>🎁 오늘의 보너스</button>
+    <div class="coins" title="코인"><span class="coin">🪙</span><span id="coinVal">0</span></div>
+    <button id="soundBtn" class="icon-btn" aria-label="소리 켜기/끄기">🔊</button>
+  </div>
+</header>
+
+<main>
+  <section id="shop" class="view active">
+    <div class="progress-box">
+      <div class="progress-label">내 도감 <b id="ownCount">0</b> / <span id="totalCount">0</span></div>
+      <div class="bar"><i id="ownBar"></i></div>
+    </div>
+    <div class="packs">
+      <article class="pack-item" data-pack="basic">
+        <div class="pack-art pack-basic"><span class="pack-title">기본팩</span><span class="pack-sub">카드 5장</span></div>
+        <p class="pack-desc">10개 구단 선수가 골고루!<br>마지막 카드는 <b class="c-rare">레어 이상</b></p>
+        <button class="buy">🪙 100</button>
+      </article>
+      <article class="pack-item" data-pack="team">
+        <div class="pack-art pack-team" id="teamPackArt"><span class="pack-title">팀팩</span><span class="pack-sub" id="teamPackName">팀을 골라요</span></div>
+        <p class="pack-desc">고른 팀 선수만 5장!<br>마지막 카드는 <b class="c-rare">레어 이상</b></p>
+        <div class="team-pick" id="teamPick"></div>
+        <button class="buy">🪙 200</button>
+      </article>
+      <article class="pack-item" data-pack="star">
+        <div class="pack-art pack-star"><span class="pack-title">스타팩</span><span class="pack-sub">카드 5장</span></div>
+        <p class="pack-desc">레전드 확률 UP!<br>마지막 카드는 <b class="c-epic">에픽 이상</b></p>
+        <button class="buy">🪙 500</button>
+      </article>
+    </div>
+    <div class="odds">
+      <b>카드 등급</b>
+      <span class="chip g0">일반</span><span class="chip g1">레어</span><span class="chip g2">에픽</span><span class="chip g3">레전드</span>
+      <p>등급과 능력치(OVR)는 2026 정규시즌 실제 기록으로 정했어요. 같은 카드가 또 나오면 코인으로 바꿔 줘요.</p>
+    </div>
+  </section>
+
+  <section id="dex" class="view">
+    <div class="dex-head">
+      <div class="progress-box">
+        <div class="progress-label">내 도감 <b id="ownCount2">0</b> / <span id="totalCount2">0</span></div>
+        <div class="bar"><i id="ownBar2"></i></div>
+      </div>
+      <div class="filters">
+        <div class="chips" id="teamFilter"></div>
+        <div class="chips">
+          <button class="chip-btn active" data-grade="all">모든 등급</button>
+          <button class="chip-btn g3" data-grade="3">레전드</button>
+          <button class="chip-btn g2" data-grade="2">에픽</button>
+          <button class="chip-btn g1" data-grade="1">레어</button>
+          <button class="chip-btn g0" data-grade="0">일반</button>
+        </div>
+        <div class="chips">
+          <button class="chip-btn active" data-kind="all">전체</button>
+          <button class="chip-btn" data-kind="H">타자</button>
+          <button class="chip-btn" data-kind="P">투수</button>
+          <label class="toggle"><input type="checkbox" id="ownedOnly"> 가진 카드만</label>
+          <select id="sortSel" aria-label="정렬">
+            <option value="ovr">능력치순</option>
+            <option value="team">팀순</option>
+            <option value="name">이름순</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="grid" id="dexGrid"></div>
+  </section>
+</main>
+
+<nav class="tabs">
+  <button class="tab active" data-view="shop"><span>🛒</span>카드팩</button>
+  <button class="tab" data-view="dex"><span>📒</span>도감</button>
+  <button class="tab" data-view="more"><span>⚙️</span>설정</button>
+</nav>
+
+<!-- 팩 오픈 화면 -->
+<div id="opening" class="overlay" hidden>
+  <div class="open-stage">
+    <div id="packBig" class="pack-big"><div class="pack-top"></div><div class="pack-body"><span class="pack-title"></span><span class="tap-hint">탭해서 뜯기!</span></div></div>
+    <div id="dealt" class="dealt"></div>
+    <div id="openMsg" class="open-msg"></div>
+    <div class="open-actions">
+      <button id="flipAllBtn" class="btn ghost" hidden>모두 뒤집기</button>
+      <button id="againBtn" class="btn" hidden>한 팩 더!</button>
+      <button id="closeOpenBtn" class="btn ghost" hidden>닫기</button>
+    </div>
+  </div>
+  <div id="legendBanner" class="legend-banner">★ LEGEND ★</div>
+  <canvas id="fx"></canvas>
+</div>
+
+<!-- 카드 상세 -->
+<div id="detail" class="overlay" hidden>
+  <div class="detail-box">
+    <div id="detailCard" class="detail-card"></div>
+    <div id="detailInfo" class="detail-info"></div>
+    <button class="btn" id="detailClose">닫기</button>
+  </div>
+</div>
+
+<!-- 설정 -->
+<div id="more" class="overlay" hidden>
+  <div class="detail-box small">
+    <h2>설정</h2>
+    <p id="statsText"></p>
+    <p class="muted">데이터 출처: KBO 공식 기록실 (2026 정규시즌). 이 게임은 팬이 만든 비공식 게임이며 KBO 및 각 구단과 관련이 없습니다.</p>
+    <button class="btn danger" id="resetBtn">처음부터 다시 하기</button>
+    <button class="btn ghost" id="moreClose">닫기</button>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="js/players.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
